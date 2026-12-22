@@ -18,7 +18,7 @@ export function memoryLedger() {
       if (reset) for (const [key, row] of calls) if (row.session === session && !row.live) calls.delete(key)
       for (const row of rows) calls.set(row.key, row)
       marks.set(session, mark)
-      if (typeof title === 'string' && title !== '') titles.set(session, title)
+      if (typeof title === 'string') titles.set(session, title)
     },
     commitBatch(entries) {
       for (const entry of entries) this.commit(entry.session, entry)

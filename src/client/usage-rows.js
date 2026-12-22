@@ -6,7 +6,6 @@ import { t } from './i18n.js'
 import { PaletteIcon } from './icons.js'
 import { MODEL_INKS, RING, RING_R, full, inkTitle, rangeLabel, spanText } from './usage-ui.js'
 
-
 export function ModelColorSwatches({ value, defaultInk, onPick }) {
   const customHex = isHex(value) ? value : null
   const pickerHex = customHex ?? (INKS[value]?.[0] ?? INKS[defaultInk]?.[0] ?? INKS.deepseek[0])

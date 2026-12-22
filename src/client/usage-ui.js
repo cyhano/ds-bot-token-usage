@@ -127,21 +127,6 @@ export function ownerFace(owner, index = 0) {
   return { kind: 'other', name: t('Other'), sub: '', paint: 'var(--bt-us-rest)', glyph: size => glyphBox(size, GaugeIcon) }
 }
 
-export function kindLabel(kind) {
-  const labels = {
-    turn: t('Conversation turns'),
-    chat: t('Conversation turns'),
-    compaction: t('Compaction and handoff'),
-    image: t('Image reading'),
-    memory: t('Memory'),
-    'session-title': t('Titles'),
-    btw: t('Side chat'),
-    side: t('Side chat'),
-    other: t('Other'),
-  }
-  return labels[kind] ?? kind
-}
-
 export function Tabs({ label, value, options, onChange }) {
   return h('div', { className: 'bt-us-tabs', role: 'group', 'aria-label': label },
     options.map(([id, text, icon]) => h('button', { key: id, type: 'button', 'aria-pressed': value === id, onClick: () => onChange(id) }, icon ? h(icon) : null, text)))

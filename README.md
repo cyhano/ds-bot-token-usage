@@ -12,6 +12,7 @@ Extracts the Token usage ledger and Usage page from [DS-Bot](https://github.com/
 - Rankings by session and by model, per-session and per-model drilldown with share ring, token-kind split, usage purpose and yearly activity heatmap.
 - Session color legend; model color editor saved in the browser's localStorage.
 - Clicking a session or model opens a drilldown with a share ring, token-kind breakdown, usage purpose list and activity heatmap, with a back button to all usage.
+- Keyboard and screen-reader access: chart bars are focusable with full token breakdown labels, and the heatmap exposes a visually hidden daily table.
 - Simplified Chinese and English UI following DSH locale and light/dark theme tokens.
 
 ## Data model
@@ -66,6 +67,6 @@ Derived from DS Bot (Apache-2.0). See [NOTICE](NOTICE) and [LICENSE](LICENSE).
 
 ## Verification
 
-- `npm run check`: TypeScript checkJs over host modules, ESLint, bundle freshness, 21 node:test cases (folding, SQLite ledger slots and migrations, incremental scanning and sealing, live auxiliary metering, view aggregation, HTTP route, dictionary parity).
+- `npm run check`: TypeScript checkJs over host modules, ESLint, bundle freshness, 23 node:test cases (folding, SQLite ledger slots and migrations, incremental scanning and sealing, fork title clearing, live auxiliary metering, view aggregation, HTTP route, dictionary parity and purpose labels).
 - Running DSH instance (`http://127.0.0.1:3080`): installed as a linked profile bundle and exercised in a real browser across Chinese/English, light/dark, 1440/1024/390 px, time ranges, custom span, hover tooltips, model color editor, and session/model drilldowns with no console errors.
 - Cross-check: the SQLite `calls` table matched an independent fold of the recent Session logs up to each Session's synced watermark.

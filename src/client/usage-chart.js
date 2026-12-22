@@ -57,6 +57,8 @@ export function Chart({ range, columns, series, tipSeries, by, onBy, onPick }) {
         h('div', { className: 'bt-us-cols' },
           columns.map((column, at) => h('div', {
             key: `${range.from ? `${range.from}~${range.to}` : range.id}:${column.key}`, className: 'bt-us-col', 'data-on': hover === at ? '' : undefined, onMouseEnter: () => setHover(at),
+            tabIndex: 0, role: 'img', 'aria-label': `${column.title}: ${t('{count} tokens', { count: full(column.total) })}${column.tip.filter(([, value]) => value > 0).map(([key, value]) => `, ${tipOf.get(key)?.name ?? key} ${full(value)}`).join('')}`,
+            onFocus: () => setHover(at), onBlur: () => setHover(prev => (prev === at ? null : prev)),
           }, column.total > 0
             ? h('div', { className: 'bt-us-stack', style: { height: `${(column.total / top) * 100}%`, '--i': at } },
                 column.parts.map(([key, value]) => (value > 0 ? h('i', {

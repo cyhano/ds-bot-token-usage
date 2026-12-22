@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import { en, zh } from '../src/client/i18n.js'
+import { en, kindLabel, zh } from '../src/client/i18n.js'
 
 test('client dictionaries cover the same keys and keep placeholders', () => {
   assert.deepEqual(Object.keys(en).sort(), Object.keys(zh).sort())
@@ -27,4 +27,10 @@ test('every literal translation key used by the client exists in the dictionarie
     }
   }
   assert.deepEqual(missing, [])
+})
+
+test('usage purposes map to localized labels with an Other fallback', () => {
+  assert.equal(kindLabel('turn'), 'Conversation turns')
+  assert.equal(kindLabel('auto-review'), 'Auto review')
+  assert.equal(kindLabel('some-new-purpose'), 'Other')
 })

@@ -1,11 +1,7 @@
 import { statSync } from 'node:fs'
 import { WAL_BUSY_TIMEOUT_MS, WAL_TRUNCATE_PAGES } from './ledger-constants.js'
 
-/**
- * @param {any} db
- * @param {{ truncate?: boolean, closing?: boolean, truncateAtPages?: number, walPath?: string }} [options]
- */
-export function checkpointWal(db, { truncate = false, closing = false, truncateAtPages = WAL_TRUNCATE_PAGES, walPath } = {}) {
+export function checkpointWal(db, { truncate = false, closing = false, truncateAtPages = WAL_TRUNCATE_PAGES, walPath = '' } = {}) {
   if (db === undefined || db === null) return undefined
   try {
     if (closing) {

@@ -147,13 +147,12 @@ export function installUsage(rt) {
 
   function commitFolded(book, sessionId, events, from, through, mark, seal, fullReset, enqueue) {
     const fold = foldCalls(events, fullReset ? {} : mark?.fold)
-    const title = fold.state.title || undefined
     const entry = {
       session: sessionId,
       rows: fold.rows.map(row => ({ ...row, key: `${sessionId}#${row.key}`, session: sessionId, kind: 'turn' })),
       reset: fullReset || fold.reset,
       mark: { through, fold: fold.state, ...sealFields(seal) },
-      ...(title === undefined ? {} : { title }),
+      title: fold.state.title ?? '',
     }
     if (enqueue) enqueue(entry)
     else book.commit(sessionId, entry)
@@ -228,10 +227,9 @@ export function installUsage(rt) {
     }
   }
 
-  /**
-   * @param {{ timeZone?: string }} [options]
-   */
-  async function usageView({ timeZone } = {}) {
+  
+  async function usageView(options) {
+    const timeZone = options?.timeZone
     if (!disposed) {
       const job = runScan(scanContext)
       let timer
@@ -243,6 +241,7 @@ export function installUsage(rt) {
     const hourOf = hourKeys(typeof timeZone === 'string' && timeZone !== '' ? timeZone : undefined)
     const storedTitles = book.titles()
     const liveTitles = rt.titleOf ?? (id => optionalService('sessionTitle')?.get?.(optionalService('sessions')?.get?.(id))?.title)
+    if (typeof rt.refreshCatalog === 'function') await rt.refreshCatalog()
     const catalog = rt.cachedCatalog ? (rt.cachedCatalog() ?? []) : []
     const catalogByRef = new Map(catalog.filter(entry => entry?.ref).map(entry => [entry.ref, entry]))
     const titles = new Map()

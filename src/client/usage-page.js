@@ -2,13 +2,13 @@
 import { createElement as h, startTransition, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { INKS, isHex } from '../shared/inks.js'
 import { HOUR, MODEL, OWNER, RANGES, hourMs, spanRange, summarize, tokensOf } from '../shared/usage-data.js'
-import { getSnapshot, subscribe, t } from './i18n.js'
+import { getSnapshot, kindLabel, subscribe, t } from './i18n.js'
 import { CalendarIcon } from './icons.js'
 import { Chart, Stats } from './usage-chart.js'
 import { Heat, Skeleton } from './usage-heat.js'
 import { ListCard, ModelColorSwatches, Profile, Row, modelCardAside } from './usage-rows.js'
 import { SpanPicker } from './usage-span-picker.js'
-import { MODEL_INKS, PARTS, SESSION_INKS, TOP_SERIES, Tabs, inkTitle, ModelGlyph, addMonths, focusOf, kindLabel, monthOf, ownerFace, partLabel, rangeLabel, soften, spanText, tickOf, titleOf } from './usage-ui.js'
+import { MODEL_INKS, PARTS, SESSION_INKS, TOP_SERIES, Tabs, inkTitle, ModelGlyph, addMonths, focusOf, monthOf, ownerFace, partLabel, rangeLabel, soften, spanText, tickOf, titleOf } from './usage-ui.js'
 
 const COLOR_KEY = 'ds-bot-token-usage:model-colors'
 

@@ -1,7 +1,4 @@
 // Adapted from DS-Bot 0.4.15 src/client/i18n.js and src/client/locales/zh.js (Apache-2.0, see LICENSE and NOTICE).
-// Usage page copy: English keys are the upstream strings, zh carries the upstream translations
-// plus session wording for this plugin's owners.
-
 export const NS = 'ds-bot-token-usage'
 
 export const zh = {
@@ -90,6 +87,7 @@ export const zh = {
   Cyan: '青色',
   Magenta: '品红',
   Brown: '棕色',
+  'Auto review': '自动评审',
   'Session colors': '会话配色',
   'sidebar.label': 'Token 用量',
   Usage: '用量',
@@ -98,6 +96,7 @@ export const zh = {
 }
 
 const enOverrides = {
+  'Auto review': 'Auto review',
   'Session colors': 'Session colors',
   'sidebar.label': 'Token usage',
   Usage: 'Usage',
@@ -150,4 +149,25 @@ export function reducedMotion() {
   return typeof window !== 'undefined' && typeof window.matchMedia === 'function'
     ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
     : false
+}
+
+const KIND_KEYS = {
+  turn: 'Conversation turns',
+  chat: 'Conversation turns',
+  group: 'Group chats',
+  compaction: 'Compaction and handoff',
+  handoff: 'Compaction and handoff',
+  image: 'Image reading',
+  memory: 'Memory',
+  'session-title': 'Titles',
+  title: 'Titles',
+  btw: 'Side chat',
+  side: 'Side chat',
+  'auto-review': 'Auto review',
+  review: 'Auto review',
+  other: 'Other',
+}
+
+export function kindLabel(kind) {
+  return t(KIND_KEYS[kind] ?? 'Other')
 }

@@ -1,6 +1,3 @@
-// The Usage page's numbers: the host's hourly rows, summed by hour, day, week, or month.
-
-// A view row: [hour, owner, model, kind, input, cacheRead, cacheWrite, output, calls].
 export const HOUR = 0
 export const OWNER = 1
 export const MODEL = 2
@@ -9,7 +6,6 @@ export const KIND = 3
 export const HOUR_MS = 3_600_000
 export const DAY_MS = 86_400_000
 
-// `stride`: every how many buckets the time axis prints a label, counted back from now.
 export const RANGES = [
   { id: '24h', unit: 'hour', count: 24, stride: 6 },
   { id: '7d', unit: 'day', count: 7, stride: 1 },
@@ -18,16 +14,12 @@ export const RANGES = [
   { id: '12m', unit: 'month', count: 12, stride: 1 },
 ]
 
-// Hour keys are wall-clock times in the browser's zone. Reading them as UTC keeps every
-// calendar step exact, whatever the zone's daylight saving does.
 export const hourMs = key => Date.UTC(Number(key.slice(0, 4)), Number(key.slice(5, 7)) - 1, Number(key.slice(8, 10)), Number(key.slice(11, 13)) || 0)
 export const dayKey = ms => new Date(ms).toISOString().slice(0, 10)
 const hourKey = ms => new Date(ms).toISOString().slice(0, 13).replace('T', ' ')
-// Weeks start on Monday.
+
 export const mondayOf = ms => ms - ((new Date(ms).getUTCDay() + 6) % 7) * DAY_MS
 
-// A span of whole days the user picks, `from` to `to` inclusive, as day keys. The unit
-// keeps the bars between about 7 and 60.
 export function spanRange(from, to) {
   if (to < from) [from, to] = [to, from]
   const days = Math.round((hourMs(to) - hourMs(from)) / DAY_MS) + 1
@@ -38,8 +30,6 @@ export function spanRange(from, to) {
   return { ...range, count, stride }
 }
 
-// A picked span's buckets. The first and last week or month are cut to the span, so a
-// bucket's `end` (exclusive) can fall before the calendar's.
 function spanBuckets(range) {
   const first = hourMs(range.from)
   const end = hourMs(range.to) + DAY_MS
@@ -61,8 +51,6 @@ function spanBuckets(range) {
   return buckets
 }
 
-// The range's buckets, oldest first, and the hour keys that bound it: `from` and `to`
-// for the range itself, `before` for the same span just before it.
 export function spanOf(range, now) {
   if (range.from) {
     return { buckets: spanBuckets(range), from: `${range.from} 00`, to: `${range.to} 23`, before: hourKey(hourMs(range.from) - range.days * DAY_MS) }
@@ -71,7 +59,6 @@ export function spanOf(range, now) {
   return { buckets: buckets.slice(range.count), from: hourKey(buckets[range.count].start), to: now, before: hourKey(buckets[0].start) }
 }
 
-// The range's buckets, oldest first, after as many before them for the comparison.
 export function bucketsOf(range, now) {
   const end = hourMs(now)
   const today = end - (end % DAY_MS)
@@ -89,8 +76,7 @@ export function bucketsOf(range, now) {
 
 export const tokensOf = row => row[4] + row[5] + row[6] + row[7]
 const blank = () => ({ input: 0, cacheRead: 0, output: 0, calls: 0, total: 0 })
-// Cache writes are billed as input, so they show as input.
-/** @param {{ input: number, cacheRead: number, output: number, calls: number, total: number }} sum @param {any[]} row */
+
 function addRow(sum, row) {
   sum.input += row[4] + row[6]
   sum.cacheRead += row[5]
@@ -99,20 +85,12 @@ function addRow(sum, row) {
   sum.total += tokensOf(row)
   return sum
 }
-/** @param {Map<any, any>} map @param {any} key @param {any[]} row */
+
 function addTo(map, key, row) {
   map.set(key, addRow(map.get(key) ?? blank(), row))
 }
 
-// One range of the view, narrowed by `keep`. `seriesOf` names the stack a row joins in
-// its bucket's bar. `previous` is the total of the same span just before the range.
-/**
- * @param {{ rows: any[], now: string }} view
- * @param {any} range
- * @param {(row: any[]) => boolean} [keep]
- * @param {(row: any[]) => string} [seriesOf]
- */
-export function summarize(view, range, keep = () => true, seriesOf = () => 'all') {
+export function summarize(view, range, keep = (_row) => true, seriesOf = (_row) => 'all') {
   const { buckets, from, to, before } = spanOf(range, view.now)
   const index = new Map(buckets.map((bucket, at) => [bucket.key, at]))
   const weeks = new Map()
@@ -148,17 +126,14 @@ export function summarize(view, range, keep = () => true, seriesOf = () => 'all'
   return result
 }
 
-/** @param {number} value */
 function trimmed(value) {
   const text = value >= 100 ? value.toFixed(0) : value >= 10 ? value.toFixed(1) : value.toFixed(2)
   return text.includes('.') ? text.replace(/\.?0+$/, '') : text
 }
-// 999,999 reads 1M, not 1000K.
-/** @param {number} count */
+
 export function compact(count) {
-  /** @type {[number, string][]} */
-  const units = [[1e9, 'B'], [1e6, 'M'], [1e3, 'K']]
-  for (const [size, unit] of units) {
+  
+  for (const { size, unit } of [{ size: 1e9, unit: 'B' }, { size: 1e6, unit: 'M' }, { size: 1e3, unit: 'K' }]) {
     if (count >= size * 0.9995) return `${trimmed(count / size)}${unit}`
   }
   return String(Math.round(count))

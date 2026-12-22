@@ -143,7 +143,7 @@ export function sqliteLedger(DatabaseSync, path) {
           if (reset) dropLogged.run(session)
           for (const row of rows) insert(row, false)
           setMark.run(session, mark.through, JSON.stringify(mark.fold), mark.sealed ? 1 : 0, mark.listed ?? null, mark.revision ?? null)
-          if (typeof title === 'string' && title !== '') putTitle.run(session, title)
+          if (typeof title === 'string') putTitle.run(session, title)
           db.exec('COMMIT')
         } catch (error) {
           try { db.exec('ROLLBACK') } catch {}
@@ -158,7 +158,7 @@ export function sqliteLedger(DatabaseSync, path) {
             if (reset) dropLogged.run(session)
             for (const row of rows) insert(row, false)
             setMark.run(session, mark.through, JSON.stringify(mark.fold), mark.sealed ? 1 : 0, mark.listed ?? null, mark.revision ?? null)
-            if (typeof title === 'string' && title !== '') putTitle.run(session, title)
+            if (typeof title === 'string') putTitle.run(session, title)
           }
           db.exec('COMMIT')
         } catch (error) {

@@ -1,7 +1,4 @@
 // Adapted from DS-Bot 0.4.15 src/client/provider-logos.js (Apache-2.0, see LICENSE and NOTICE).
-// Official provider and model-family logo renderer for model lists and Usage views.
-// Renders verified vector/raster marks from provider-logo-data.js with per-render
-// unique SVG definition ids so multiple instances on one page never collide.
 import { createElement as h } from 'react'
 import { matchProviderId, providerLogoSpec, PROVIDER_LOGO_IDS } from '../shared/provider-logo-data.js'
 

@@ -49,6 +49,12 @@ export function Heat({ view, ownerAt, modelAt, paint, index }) {
     'data-heat-i': ms > today ? undefined : cellIndex,
     'data-future': ms > today ? '' : undefined, 'data-today': ms === today ? '' : undefined,
   }, level > 0 ? h('i', { style: { background: soften(paint, HEAT_LEVELS[level - 1]) } }) : null)), [gridData, today, paint])
+  const focusCell = (event) => {
+    const cell = event.target?.closest?.('[data-heat-i]')
+    if (!cell) return
+    const item = gridData[Number(cell.getAttribute('data-heat-i'))]
+    if (item) setHoverCell(cell, item)
+  }
   const setHoverCell = (node, item) => {
     if (activeCell.current && activeCell.current !== node) activeCell.current.removeAttribute('data-on')
     activeCell.current = node
@@ -74,13 +80,18 @@ export function Heat({ view, ownerAt, modelAt, paint, index }) {
     h('div', { className: 'bt-us-card-head' }, h('h3', null, t('Activity')), h('span', { className: 'bt-us-head-note' }, summary)),
     h('div', { className: 'bt-us-heat-months', 'aria-hidden': true }, months),
     h('div', { className: 'bt-us-heat-plot', onMouseLeave: () => setHoverCell(null, null) },
-      h('div', { className: 'bt-us-heat-grid', role: 'img', 'aria-label': summary, onMouseOver: onGridOver }, cells),
+      h('div', { className: 'bt-us-heat-grid', role: 'group', 'aria-label': summary, onMouseOver: onGridOver, onFocus: focusCell }, cells),
       hover ? h('div', { className: 'bt-us-tip bt-us-heat-tip', style: tipSide },
         h('div', { className: 'bt-us-tip-title' }, dates({ month: 'long', day: 'numeric', weekday: 'short' }).format(hover.ms)),
         h('div', { className: 'bt-us-tip-total' }, t('{count} tokens', { count: full(daily.get(dayKey(hover.ms)) ?? 0) }))) : null),
     h('div', { className: 'bt-us-heat-scale', 'aria-hidden': true }, t('Light'),
       HEAT_LEVELS.map(level => h('span', { key: level, className: 'bt-us-cell' }, h('i', { style: { background: soften(paint, level) } }))),
-      t('Heavy')))
+      t('Heavy')),
+    h('table', { className: 'bt-us-sr-only' },
+      h('caption', null, summary),
+      h('tbody', null, gridData.filter(({ ms, level }) => ms <= today && level > 0).map(({ ms }) => h('tr', { key: ms },
+        h('th', { scope: 'row' }, dates({ month: 'long', day: 'numeric', weekday: 'short' }).format(ms)),
+        h('td', null, t('{count} tokens', { count: full(daily.get(dayKey(ms)) ?? 0) })))))))
 }
 
 export function Skeleton() {

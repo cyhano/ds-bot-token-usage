@@ -192,3 +192,25 @@ test('the HTTP route validates time zones, methods and reports failures', async 
   assert.equal(status, 500)
   assert.equal(JSON.parse(body).error.code, 'token-usage/view-failed')
 })
+
+test('a fork that loses its parent title clears the stored title for cold views', async (t) => {
+  const parentEvents = withSeq([header('p', 'm'), { type: 'session/title', data: { title: 'Parent title' } }, msg(1, 0, { inputTokens: 4, outputTokens: 1 }, T0)])
+  const forkEvents = withSeq([...parentEvents, { type: 'session/end-seed', data: { inherited: true } }])
+  let forkEventsNow = forkEvents
+  let revision = 'f1'
+  const session = { id: 'fork', events: forkEvents, revision: 'f1' }
+  const { usage, setNow } = makeHarness(t, {
+    sessions: [session],
+    observe: async () => ({ source: 'prepared', revision, cursor: forkEventsNow.at(-1).seq, events: forkEventsNow, [Symbol.dispose]() {} }),
+  })
+  await usage.usageView({ timeZone: 'UTC' })
+  forkEventsNow = withSeq([...forkEvents, msg(2, 0, { inputTokens: 6, outputTokens: 2 }, T0 + 10)])
+  revision = 'f2'
+  session.revision = 'f2'
+  setNow(T0 + 10_000)
+  const view = await usage.usageView({ timeZone: 'UTC' })
+  assert.equal(totals(view).input, 6)
+  const owner = view.owners.find(entry => entry.id === 'fork')
+  assert.equal(owner.name, 'fork')
+  assert.equal(view.owners.length, 1)
+})

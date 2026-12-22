@@ -119,6 +119,7 @@ var zh = {
   Cyan: "青色",
   Magenta: "品红",
   Brown: "棕色",
+  "Auto review": "自动评审",
   "Session colors": "会话配色",
   "sidebar.label": "Token 用量",
   Usage: "用量",
@@ -126,6 +127,7 @@ var zh = {
   Retry: "重试"
 };
 var enOverrides = {
+  "Auto review": "Auto review",
   "Session colors": "Session colors",
   "sidebar.label": "Token usage",
   Usage: "Usage"
@@ -167,6 +169,25 @@ function dateLocale() {
 }
 function reducedMotion() {
   return typeof window !== "undefined" && typeof window.matchMedia === "function" ? window.matchMedia("(prefers-reduced-motion: reduce)").matches : false;
+}
+var KIND_KEYS = {
+  turn: "Conversation turns",
+  chat: "Conversation turns",
+  group: "Group chats",
+  compaction: "Compaction and handoff",
+  handoff: "Compaction and handoff",
+  image: "Image reading",
+  memory: "Memory",
+  "session-title": "Titles",
+  title: "Titles",
+  btw: "Side chat",
+  side: "Side chat",
+  "auto-review": "Auto review",
+  review: "Auto review",
+  other: "Other"
+};
+function kindLabel(kind) {
+  return t(KIND_KEYS[kind] ?? "Other");
 }
 
 // src/client/icons.js
@@ -1899,6 +1920,8 @@ var EXTRA = `
 .bt-us-select{appearance:none;-webkit-appearance:none;height:24px;padding:0 18px 0 6px;border:0;border-radius:6px;background:var(--bt-hover) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 10 10' fill='none' stroke='%23888' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 3.5 5 6.5 8 3.5'/%3E%3C/svg%3E") no-repeat right 4px center;color:var(--bt-ink);font-size:12px;line-height:24px;cursor:pointer}
 .bt-us-back{align-self:flex-start;display:inline-flex;align-items:center;gap:4px;height:26px;padding:0 10px 0 8px;border:0;border-radius:999px;background:var(--bt-hover);color:var(--bt-ink-2);font-size:12px;cursor:pointer;margin-bottom:2px;flex:none}
 .bt-us-back:hover{background:var(--bt-active);color:var(--bt-ink)}
+.bt-us-sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.bt-us-col:focus-visible{outline:2px solid var(--bt-accent);outline-offset:2px;border-radius:4px}
 .bt-us-ink-legend{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:-6px;font-size:11px;line-height:16px;color:var(--bt-ink-3)}
 .bt-us-ink-chip{display:inline-flex;align-items:center;gap:5px}
 .bt-us-ink-chip i{width:8px;height:8px;border-radius:50%;flex:none}
@@ -1906,7 +1929,7 @@ var EXTRA = `
 var USAGE_CSS = `.bt-us{${ALIASES}${LIGHT_INKS}}
 body[data-ds-dark-theme] .bt-us{${DARK_INKS}}` + EXTRA + `.bt-us{--bt-us-ease:cubic-bezier(.22,1,.36,1);--bt-us-rest:color-mix(in srgb,var(--bt-ink) 30%,var(--bt-card));--bt-us-more:color-mix(in srgb,var(--bt-ink) 16%,var(--bt-card));display:flex;flex-direction:column;gap:14px;padding-bottom:4px}
 .bt-us-top{position:relative;z-index:4;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
-/* Scrolls instead of running past the page when the column is narrower than the tabs. */
+
 .bt-us-tabs{position:relative;display:inline-flex;flex:none;max-width:100%;overflow-x:auto;scrollbar-width:none;padding:3px;border-radius:999px;background:var(--bt-hover)}
 .bt-us-tabs::-webkit-scrollbar{display:none}
 .bt-us-tabs button:focus-visible{outline:2px solid var(--bt-accent);outline-offset:-2px}
@@ -2082,7 +2105,7 @@ button.bt-us-row:hover{background:var(--bt-hover)}
 @keyframes bt-us-pulse{50%{opacity:.25}}
 @keyframes bt-us-shine{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
 @media (prefers-reduced-motion:reduce){.bt-us *,.bt-us *::before,.bt-us *::after{animation:none!important;transition:none!important}}
-/* Narrow and mid-width viewports: stats take two columns, the calendar and heat map shrink or scroll. */
+
 @media (max-width:780px){
   .bt-us-stats{grid-template-columns:repeat(2,1fr)}
   .bt-us-stat{padding:12px}
@@ -2204,7 +2227,7 @@ function addRow(sum, row) {
 function addTo(map, key, row) {
   map.set(key, addRow(map.get(key) ?? blank(), row));
 }
-function summarize(view, range, keep = () => true, seriesOf = () => "all") {
+function summarize(view, range, keep = (_row) => true, seriesOf = (_row) => "all") {
   const { buckets, from, to, before } = spanOf(range, view.now);
   const index = new Map(buckets.map((bucket, at) => [bucket.key, at]));
   const weeks = /* @__PURE__ */ new Map();
@@ -2244,8 +2267,7 @@ function trimmed(value) {
   return text.includes(".") ? text.replace(/\.?0+$/, "") : text;
 }
 function compact(count) {
-  const units = [[1e9, "B"], [1e6, "M"], [1e3, "K"]];
-  for (const [size, unit] of units) {
+  for (const { size, unit } of [{ size: 1e9, unit: "B" }, { size: 1e6, unit: "M" }, { size: 1e3, unit: "K" }]) {
     if (count >= size * 0.9995) return `${trimmed(count / size)}${unit}`;
   }
   return String(Math.round(count));
@@ -2382,20 +2404,6 @@ function ownerFace(owner, index = 0) {
   }
   return { kind: "other", name: t("Other"), sub: "", paint: "var(--bt-us-rest)", glyph: (size) => glyphBox(size, GaugeIcon) };
 }
-function kindLabel(kind) {
-  const labels = {
-    turn: t("Conversation turns"),
-    chat: t("Conversation turns"),
-    compaction: t("Compaction and handoff"),
-    image: t("Image reading"),
-    memory: t("Memory"),
-    "session-title": t("Titles"),
-    btw: t("Side chat"),
-    side: t("Side chat"),
-    other: t("Other")
-  };
-  return labels[kind] ?? kind;
-}
 function Tabs({ label, value, options, onChange }) {
   return (0, import_react3.createElement)(
     "div",
@@ -2482,7 +2490,12 @@ function Chart({ range, columns, series, tipSeries, by, onBy, onPick }) {
             key: `${range.from ? `${range.from}~${range.to}` : range.id}:${column.key}`,
             className: "bt-us-col",
             "data-on": hover === at ? "" : void 0,
-            onMouseEnter: () => setHover(at)
+            onMouseEnter: () => setHover(at),
+            tabIndex: 0,
+            role: "img",
+            "aria-label": `${column.title}: ${t("{count} tokens", { count: full(column.total) })}${column.tip.filter(([, value]) => value > 0).map(([key, value]) => `, ${tipOf.get(key)?.name ?? key} ${full(value)}`).join("")}`,
+            onFocus: () => setHover(at),
+            onBlur: () => setHover((prev) => prev === at ? null : prev)
           }, column.total > 0 ? (0, import_react4.createElement)(
             "div",
             { className: "bt-us-stack", style: { height: `${column.total / top * 100}%`, "--i": at } },
@@ -2590,6 +2603,12 @@ function Heat({ view, ownerAt, modelAt, paint, index }) {
     "data-future": ms > today ? "" : void 0,
     "data-today": ms === today ? "" : void 0
   }, level > 0 ? (0, import_react5.createElement)("i", { style: { background: soften(paint, HEAT_LEVELS[level - 1]) } }) : null)), [gridData, today, paint]);
+  const focusCell = (event) => {
+    const cell = event.target?.closest?.("[data-heat-i]");
+    if (!cell) return;
+    const item = gridData[Number(cell.getAttribute("data-heat-i"))];
+    if (item) setHoverCell(cell, item);
+  };
   const setHoverCell = (node, item) => {
     if (activeCell.current && activeCell.current !== node) activeCell.current.removeAttribute("data-on");
     activeCell.current = node;
@@ -2615,7 +2634,7 @@ function Heat({ view, ownerAt, modelAt, paint, index }) {
     (0, import_react5.createElement)(
       "div",
       { className: "bt-us-heat-plot", onMouseLeave: () => setHoverCell(null, null) },
-      (0, import_react5.createElement)("div", { className: "bt-us-heat-grid", role: "img", "aria-label": summary, onMouseOver: onGridOver }, cells),
+      (0, import_react5.createElement)("div", { className: "bt-us-heat-grid", role: "group", "aria-label": summary, onMouseOver: onGridOver, onFocus: focusCell }, cells),
       hover ? (0, import_react5.createElement)(
         "div",
         { className: "bt-us-tip bt-us-heat-tip", style: tipSide },
@@ -2629,6 +2648,17 @@ function Heat({ view, ownerAt, modelAt, paint, index }) {
       t("Light"),
       HEAT_LEVELS.map((level) => (0, import_react5.createElement)("span", { key: level, className: "bt-us-cell" }, (0, import_react5.createElement)("i", { style: { background: soften(paint, level) } }))),
       t("Heavy")
+    ),
+    (0, import_react5.createElement)(
+      "table",
+      { className: "bt-us-sr-only" },
+      (0, import_react5.createElement)("caption", null, summary),
+      (0, import_react5.createElement)("tbody", null, gridData.filter(({ ms, level }) => ms <= today && level > 0).map(({ ms }) => (0, import_react5.createElement)(
+        "tr",
+        { key: ms },
+        (0, import_react5.createElement)("th", { scope: "row" }, dates({ month: "long", day: "numeric", weekday: "short" }).format(ms)),
+        (0, import_react5.createElement)("td", null, t("{count} tokens", { count: full(daily.get(dayKey(ms)) ?? 0) }))
+      )))
     )
   );
 }

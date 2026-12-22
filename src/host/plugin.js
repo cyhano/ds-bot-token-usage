@@ -16,10 +16,9 @@ function createCatalog(ctx) {
   let refreshing
   let lastRefresh = 0
   const refresh = () => {
+    if (refreshing !== undefined) return refreshing
     const llm = ctx.get?.('llm') ?? ctx.llm
-    if (typeof llm?.listProviders !== 'function' || Date.now() - lastRefresh < 60_000) return
-    if (refreshing !== undefined) return
-    lastRefresh = Date.now()
+    if (typeof llm?.listProviders !== 'function' || Date.now() - lastRefresh < 60_000) return Promise.resolve()
     refreshing = (async () => {
       const providers = llm.listProviders()
       const names = new Map(providers.map(provider => [provider.id, provider.name]))
@@ -33,12 +32,17 @@ function createCatalog(ctx) {
           }
         } catch {}
       }
-      if (next.length > 0) entries = next
+      if (next.length > 0) {
+        entries = next
+        lastRefresh = Date.now()
+      }
     })().catch(() => {}).finally(() => { refreshing = undefined })
+    return refreshing
   }
   return {
+    refresh,
     list() {
-      refresh()
+      void refresh()
       return entries
     },
   }
@@ -54,6 +58,7 @@ export function apply(ctx, config = {}) {
     config,
     warn: (template, ...args) => logger.warn?.(template, ...args),
     cachedCatalog: () => catalog.list(),
+    refreshCatalog: () => catalog.refresh(),
   }
   const usage = installUsage(rt)
   ctx.provide?.('tokenUsage', { view: options => usage.usageView(options) })
