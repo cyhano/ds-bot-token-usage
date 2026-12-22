@@ -217,7 +217,7 @@ export function UsagePage() {
         h('b', null, view.scanning ? t('Reading your chats…') : t('No usage yet.')),
         h('span', null, t('Token usage shows up here after a model is called.'))))
   }
-  const { faces, models, ownerAt, modelAt, face, all, part, series, tipSeries, fillOf, columns, ranked, isSession, activeDays, oldest } = shaped
+  const { faces, models, ownerAt, modelAt, face, all, part, series, tipSeries, fillOf, columns, ranked, activeDays, oldest } = shaped
   const pick = next => setFocusId(`${next.kind}:${next.key}`)
   const chooseRange = (id) => {
     if (id !== 'custom') {
@@ -278,21 +278,13 @@ export function UsagePage() {
         h(Heat, { key: 'heat', view, ownerAt, modelAt, paint: face.paint, index: 4 })),
     ]
   } else {
-    const owners = ranked(all.owners)
-    const sessions = owners.filter(([at]) => isSession(at))
-    const rest = owners.filter(([at]) => !isSession(at))
     const usedModels = ranked(all.models)
     body = [
       h('div', { key: 'sheet', className: 'bt-us-sheet' },
         h(Stats, { key: 'stats', range, total: all.total, previous: all.previous }),
         h(Chart, { key: 'chart', range, columns, series, tipSeries, by, onBy: setBy, onPick: pick }),
-        h('div', { key: 'pair', className: 'bt-us-pair' },
-          h(ListCard, { title: t('Sessions'), count: sessions.length, index: 2 },
-            owners.length > 0 ? null : nothing,
-            sessions.map((entry, index) => ownerRow(entry, index)),
-            sessions.length > 0 && rest.length > 0 ? h('div', { className: 'bt-us-split', role: 'separator' }) : null,
-            rest.map((entry, index) => ownerRow(entry, sessions.length + index))),
-          h(ListCard, { title: t('Models'), count: usedModels.length, aside: aside(usedModels.length), index: 3 }, usedModels.length > 0 ? usedModels.map(modelRow) : nothing)),
+        h('div', { key: 'models', className: 'bt-us-models' },
+          h(ListCard, { title: t('Models'), count: usedModels.length, aside: aside(usedModels.length), index: 2 }, usedModels.length > 0 ? usedModels.map(modelRow) : nothing)),
         h(Heat, { key: 'heat', view, ownerAt: -1, modelAt: -1, paint: 'var(--bt-accent)', index: 4 })),
     ]
   }

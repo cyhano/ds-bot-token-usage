@@ -1,6 +1,6 @@
 {
   "name": "@local/ds-bot-token-usage",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "private": true,
   "description": "Token usage analytics for DeepSeek Harness: hourly ledger rebuilt from Session logs, live metering, stacked trends, owner and model rankings, heatmap.",
   "license": "Apache-2.0",

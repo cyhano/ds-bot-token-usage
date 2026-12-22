@@ -1924,6 +1924,7 @@ var EXTRA = `
 .bt-us-back:hover{background:var(--bt-active);color:var(--bt-ink)}
 .bt-us-sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .bt-us-col:focus-visible{outline:2px solid var(--bt-accent);outline-offset:2px;border-radius:4px}
+.bt-us-models{display:grid;grid-template-columns:1fr;gap:4px}
 .bt-us-ink-legend{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:-6px;font-size:11px;line-height:16px;color:var(--bt-ink-3)}
 .bt-us-ink-chip{display:inline-flex;align-items:center;gap:5px}
 .bt-us-ink-chip i{width:8px;height:8px;border-radius:50%;flex:none}
@@ -3113,8 +3114,8 @@ function UsagePage() {
     });
     const ownerAt2 = focus?.kind === "owner" ? view.owners.findIndex((owner) => owner.key === focus.key) : -1;
     const modelAt2 = focus?.kind === "model" ? view.models.findIndex((model) => model.key === focus.key) : -1;
-    const isSession2 = (at) => view.owners[at]?.kind === "session";
-    const all2 = summarize(view, range, void 0, (row) => by === "bot" ? isSession2(row[OWNER]) ? `o${row[OWNER]}` : "rest" : `m${row[MODEL]}`);
+    const isSession = (at) => view.owners[at]?.kind === "session";
+    const all2 = summarize(view, range, void 0, (row) => by === "bot" ? isSession(row[OWNER]) ? `o${row[OWNER]}` : "rest" : `m${row[MODEL]}`);
     const keep = ownerAt2 >= 0 ? (row) => row[OWNER] === ownerAt2 : modelAt2 >= 0 ? (row) => row[MODEL] === modelAt2 : () => true;
     const face2 = ownerAt2 >= 0 ? faces2[ownerAt2] : modelAt2 >= 0 ? models2[modelAt2] : null;
     const part2 = face2 ? summarize(view, range, keep) : all2;
@@ -3131,10 +3132,10 @@ function UsagePage() {
       series2 = [{ key: "all", name: face2.name, fill: soften(face2.paint) }];
     } else {
       if (by === "bot") {
-        const sessions = ranked2(all2.owners).filter(([at]) => isSession2(at));
+        const sessions = ranked2(all2.owners).filter(([at]) => isSession(at));
         series2 = sessions.slice(0, TOP_SERIES).map(([at]) => ({ key: `o${at}`, name: faces2[at].name, paint: faces2[at].paint, pick: { kind: "owner", key: view.owners[at].key } }));
         if (sessions.length > TOP_SERIES) series2.push({ key: "more", name: t("More sessions"), paint: "var(--bt-us-more)" });
-        if (ranked2(all2.owners).some(([at]) => !isSession2(at))) series2.push({ key: "rest", name: t("Other"), paint: "var(--bt-us-rest)" });
+        if (ranked2(all2.owners).some(([at]) => !isSession(at))) series2.push({ key: "rest", name: t("Other"), paint: "var(--bt-us-rest)" });
       } else {
         const used = ranked2(all2.models);
         series2 = used.slice(0, TOP_SERIES).map(([at]) => ({ key: `m${at}`, name: models2[at].name, paint: models2[at].paint, pick: { kind: "model", key: view.models[at].key } }));
@@ -3155,7 +3156,7 @@ function UsagePage() {
       const tip = face2 ? PARTS.map(([key]) => [key, bucket.sum[key]]) : parts;
       return { key: bucket.key, tick: tickOf(range, bucket), title: titleOf(range, bucket), total: bucket.sum.total, parts, tip };
     });
-    return { faces: faces2, models: models2, ownerAt: ownerAt2, modelAt: modelAt2, face: face2, all: all2, part: part2, series: series2, tipSeries: tipSeries2, fillOf: fillOf2, columns: columns2, ranked: ranked2, isSession: isSession2, activeDays: activeDays2, oldest: oldest2 };
+    return { faces: faces2, models: models2, ownerAt: ownerAt2, modelAt: modelAt2, face: face2, all: all2, part: part2, series: series2, tipSeries: tipSeries2, fillOf: fillOf2, columns: columns2, ranked: ranked2, isSession, activeDays: activeDays2, oldest: oldest2 };
   }, [view, rangeId, span, by, focusId, modelColors, localeRevision]);
   if (!view) {
     return error ? (0, import_react8.createElement)("div", { className: "bt-us", role: "alert" }, (0, import_react8.createElement)("div", { className: "bt-error", style: { padding: 0 } }, `${t("Could not load token usage.")} ${error}`), (0, import_react8.createElement)("button", { type: "button", className: "bt-us-back", onClick: retry, style: { marginTop: 8 } }, t("Retry"))) : (0, import_react8.createElement)("div", { className: "bt-us", "aria-busy": true }, (0, import_react8.createElement)(Skeleton));
@@ -3183,7 +3184,7 @@ function UsagePage() {
       )
     );
   }
-  const { faces, models, ownerAt, modelAt, face, all, part, series, tipSeries, fillOf, columns, ranked, isSession, activeDays, oldest } = shaped;
+  const { faces, models, ownerAt, modelAt, face, all, part, series, tipSeries, fillOf, columns, ranked, activeDays, oldest } = shaped;
   const pick = (next) => setFocusId(`${next.kind}:${next.key}`);
   const chooseRange = (id) => {
     if (id !== "custom") {
@@ -3262,9 +3263,6 @@ function UsagePage() {
       )
     ];
   } else {
-    const owners = ranked(all.owners);
-    const sessions = owners.filter(([at]) => isSession(at));
-    const rest = owners.filter(([at]) => !isSession(at));
     const usedModels = ranked(all.models);
     body = [
       (0, import_react8.createElement)(
@@ -3274,16 +3272,8 @@ function UsagePage() {
         (0, import_react8.createElement)(Chart, { key: "chart", range, columns, series, tipSeries, by, onBy: setBy, onPick: pick }),
         (0, import_react8.createElement)(
           "div",
-          { key: "pair", className: "bt-us-pair" },
-          (0, import_react8.createElement)(
-            ListCard,
-            { title: t("Sessions"), count: sessions.length, index: 2 },
-            owners.length > 0 ? null : nothing,
-            sessions.map((entry, index) => ownerRow(entry, index)),
-            sessions.length > 0 && rest.length > 0 ? (0, import_react8.createElement)("div", { className: "bt-us-split", role: "separator" }) : null,
-            rest.map((entry, index) => ownerRow(entry, sessions.length + index))
-          ),
-          (0, import_react8.createElement)(ListCard, { title: t("Models"), count: usedModels.length, aside: aside(usedModels.length), index: 3 }, usedModels.length > 0 ? usedModels.map(modelRow) : nothing)
+          { key: "models", className: "bt-us-models" },
+          (0, import_react8.createElement)(ListCard, { title: t("Models"), count: usedModels.length, aside: aside(usedModels.length), index: 2 }, usedModels.length > 0 ? usedModels.map(modelRow) : nothing)
         ),
         (0, import_react8.createElement)(Heat, { key: "heat", view, ownerAt: -1, modelAt: -1, paint: "var(--bt-accent)", index: 4 })
       )
