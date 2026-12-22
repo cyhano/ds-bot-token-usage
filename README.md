@@ -41,7 +41,21 @@ The plugin reads these keys from its row config and does not declare a schema, s
 
 ## Install
 
-Build the browser bundle (the committed `client.js` is already up to date), then install the package from a clone of this repository:
+### From npm
+
+Install the published package into your DSH profile (the `web` profile is the default example):
+
+```sh
+dsh plugin --profile web add ds-bot-token-usage
+```
+
+Or install it from the Web UI: open **Plugins → Add plugin**, choose the npm package, and confirm. The plugin row is named `ds-bot-token-usage`.
+
+Restart DSH if the plugin is not picked up live. Then open the sidebar entry **Token usage** (Token 用量).
+
+### From a local checkout
+
+Useful for development or for running an unreleased commit:
 
 ```sh
 git clone https://github.com/cyhano/ds-bot-token-usage.git
@@ -50,7 +64,13 @@ npm install
 npm run build
 ```
 
-Add the directory in **Plugins → Add plugin**, or install it with the DSH plugin manager (`install_bundle` with the absolute directory path). The bundle row is named `ds-bot-token-usage`.
+Then add this directory in **Plugins → Add plugin** (or pass the absolute directory path to the DSH plugin manager). The committed `client.js` is already up to date, so `npm run build` is only needed after editing `src/client`.
+
+### Requirements and notes
+
+- DeepSeek Harness `0.3.0-rc.4` or newer (`engines.dsh`).
+- Usage data is stored under `$DSH_HOME/token-usage/usage.sqlite`; it is rebuilt from DSH Session logs on demand. Removing the plugin leaves the data directory in place.
+- The panel reads its data through DSH's own authenticated route `GET api/token-usage/view`; no extra ports or services are opened.
 
 ## Development
 
