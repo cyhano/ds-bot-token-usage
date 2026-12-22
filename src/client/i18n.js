@@ -2,7 +2,6 @@
 export const NS = 'ds-bot-token-usage'
 
 export const zh = {
-  '24 hours': '24 小时',
   '7 days': '7 天',
   '30 days': '30 天',
   '12 weeks': '12 周',
@@ -17,6 +16,9 @@ export const zh = {
   '1 day': '1 天',
   '{count} days': '{count} 天',
   'Last {range}': '最近 {range}',
+  Today: '今天',
+  'Compared with the same period yesterday': '与昨天同一时段相比',
+  '{share}% of all usage today': '占今天全部用量的 {share}%',
   'Compared with the {range} before': '与再往前 {range} 相比',
   'Compared with the day before': '与前一天相比',
   'Compared with the {count} days before': '与再往前 {count} 天相比',

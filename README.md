@@ -7,7 +7,7 @@ Extracts the Token usage ledger and Usage page from [DS-Bot](https://github.com/
 - Sidebar entry **Token usage** (token 用量) that opens a full-width dashboard in the main column.
 - Hourly token ledger rebuilt from DSH Session logs, persisted at `$DSH_HOME/token-usage/usage.sqlite`.
 - Live metering of model calls that never reach a Session log (session titles, compaction, handoff, other auxiliary calls).
-- Time ranges 24 hours, 7 days, 30 days, 12 weeks, 12 months and custom date spans.
+- Time ranges 1 day (today, hour by hour in the browser's time zone, compared with the same elapsed hours yesterday), 7 days, 30 days, 12 weeks, 12 months and custom date spans.
 - Stacked token trend grouped by session or by model, cache hit rate, output tokens, call count and period-over-period delta.
 - Rankings by session and by model, per-session and per-model drilldown with share ring, token-kind split, usage purpose and yearly activity heatmap.
 - Session color legend; model color editor saved in the browser's localStorage.

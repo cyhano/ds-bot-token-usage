@@ -12,7 +12,7 @@ export const RING = 2 * Math.PI * RING_R
 export const MODEL_INKS = ['deepseek', 'tangerine', 'green', 'violet', 'sky', 'rose', 'yellow', 'cyan', 'magenta', 'brown']
 export const PARTS = [['output', 1], ['input', 0.6], ['cacheRead', 0.32]]
 
-export const rangeLabel = id => ({ '24h': t('24 hours'), '7d': t('7 days'), '30d': t('30 days'), '12w': t('12 weeks'), '12m': t('12 months') })[id]
+export const rangeLabel = id => ({ '1d': t('1 day'), '7d': t('7 days'), '30d': t('30 days'), '12w': t('12 weeks'), '12m': t('12 months') })[id]
 export const unitLabel = unit => ({ hour: t('Per hour'), day: t('Per day'), week: t('Per week'), month: t('Per month') })[unit]
 export const partLabel = part => ({ output: t('Output'), input: t('Input'), cacheRead: t('Cache hit') })[part]
 
@@ -48,8 +48,9 @@ export function spanText(from, to) {
   return from === to ? format.format(start) : `${format.format(start)} – ${format.format(end)}`
 }
 export const daysText = count => (count === 1 ? t('1 day') : t('{count} days', { count }))
-export const lastText = range => (range.from ? spanText(range.from, range.to) : t('Last {range}', { range: rangeLabel(range.id) }))
+export const lastText = range => (range.from ? spanText(range.from, range.to) : range.today ? t('Today') : t('Last {range}', { range: rangeLabel(range.id) }))
 export function compareText(range) {
+  if (range.today) return t('Compared with the same period yesterday')
   if (!range.from) return t('Compared with the {range} before', { range: rangeLabel(range.id) })
   return range.days === 1 ? t('Compared with the day before') : t('Compared with the {count} days before', { count: range.days })
 }

@@ -78,7 +78,9 @@ export function Profile({ face, share, range, onBack }) {
       face.sub ? h('span', { className: 'bt-us-profile-sub' }, face.sub) : null,
       h('span', { className: 'bt-us-profile-share' }, range.from
         ? t('{share}% of all usage from {span}', { share: percent(share, 1), span: spanText(range.from, range.to) })
-        : t('{share}% of all usage in the last {range}', { share: percent(share, 1), range: rangeLabel(range.id) }))))
+        : range.today
+          ? t('{share}% of all usage today', { share: percent(share, 1) })
+          : t('{share}% of all usage in the last {range}', { share: percent(share, 1), range: rangeLabel(range.id) }))))
 }
 
 export function modelCardAside({ canEditColors, count, showColorEditor, hasCustomModelColors, onReset, onToggle }) {

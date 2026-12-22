@@ -7,7 +7,7 @@ export const HOUR_MS = 3_600_000
 export const DAY_MS = 86_400_000
 
 export const RANGES = [
-  { id: '24h', unit: 'hour', count: 24, stride: 6 },
+  { id: '1d', unit: 'hour', count: 24, stride: 6, today: true },
   { id: '7d', unit: 'day', count: 7, stride: 1 },
   { id: '30d', unit: 'day', count: 30, stride: 5 },
   { id: '12w', unit: 'week', count: 12, stride: 2 },
@@ -55,6 +55,18 @@ export function spanOf(range, now) {
   if (range.from) {
     return { buckets: spanBuckets(range), from: `${range.from} 00`, to: `${range.to} 23`, before: hourKey(hourMs(range.from) - range.days * DAY_MS) }
   }
+  if (range.today) {
+    const buckets = bucketsOf(range, now)
+    const elapsed = buckets.length / 2
+    const end = hourMs(now)
+    return {
+      buckets: buckets.slice(elapsed),
+      from: hourKey(end - (end % DAY_MS)),
+      to: now,
+      before: hourKey(end - (end % DAY_MS) - DAY_MS),
+      previousTo: hourKey(end - DAY_MS),
+    }
+  }
   const buckets = bucketsOf(range, now)
   return { buckets: buckets.slice(range.count), from: hourKey(buckets[range.count].start), to: now, before: hourKey(buckets[0].start) }
 }
@@ -63,6 +75,18 @@ export function bucketsOf(range, now) {
   const end = hourMs(now)
   const today = end - (end % DAY_MS)
   const buckets = []
+  if (range.today) {
+    const elapsed = Math.floor((end - today) / HOUR_MS) + 1
+    for (let at = 0; at < elapsed; at += 1) {
+      const start = today - DAY_MS + at * HOUR_MS
+      buckets.push({ start, key: hourKey(start) })
+    }
+    for (let at = 0; at < elapsed; at += 1) {
+      const start = today + at * HOUR_MS
+      buckets.push({ start, key: hourKey(start) })
+    }
+    return buckets
+  }
   for (let back = range.count * 2 - 1; back >= 0; back -= 1) {
     let start
     if (range.unit === 'hour') start = end - back * HOUR_MS
@@ -91,7 +115,7 @@ function addTo(map, key, row) {
 }
 
 export function summarize(view, range, keep = (_row) => true, seriesOf = (_row) => 'all') {
-  const { buckets, from, to, before } = spanOf(range, view.now)
+  const { buckets, from, to, before, previousTo } = spanOf(range, view.now)
   const index = new Map(buckets.map((bucket, at) => [bucket.key, at]))
   const weeks = new Map()
   const keyOf = (hour) => {
@@ -109,7 +133,7 @@ export function summarize(view, range, keep = (_row) => true, seriesOf = (_row) 
     const hour = row[HOUR]
     if (hour < before || hour > to || !keep(row)) continue
     if (hour < from) {
-      result.previous += tokensOf(row)
+      if (previousTo === undefined || hour <= previousTo) result.previous += tokensOf(row)
       continue
     }
     const at = index.get(keyOf(hour))

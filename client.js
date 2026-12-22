@@ -34,7 +34,6 @@ var import_react9 = require("react");
 // src/client/i18n.js
 var NS = "ds-bot-token-usage";
 var zh = {
-  "24 hours": "24 小时",
   "7 days": "7 天",
   "30 days": "30 天",
   "12 weeks": "12 周",
@@ -49,6 +48,9 @@ var zh = {
   "1 day": "1 天",
   "{count} days": "{count} 天",
   "Last {range}": "最近 {range}",
+  Today: "今天",
+  "Compared with the same period yesterday": "与昨天同一时段相比",
+  "{share}% of all usage today": "占今天全部用量的 {share}%",
   "Compared with the {range} before": "与再往前 {range} 相比",
   "Compared with the day before": "与前一天相比",
   "Compared with the {count} days before": "与再往前 {count} 天相比",
@@ -2154,7 +2156,7 @@ var KIND = 3;
 var HOUR_MS = 36e5;
 var DAY_MS = 864e5;
 var RANGES = [
-  { id: "24h", unit: "hour", count: 24, stride: 6 },
+  { id: "1d", unit: "hour", count: 24, stride: 6, today: true },
   { id: "7d", unit: "day", count: 7, stride: 1 },
   { id: "30d", unit: "day", count: 30, stride: 5 },
   { id: "12w", unit: "week", count: 12, stride: 2 },
@@ -2197,6 +2199,18 @@ function spanOf(range, now) {
   if (range.from) {
     return { buckets: spanBuckets(range), from: `${range.from} 00`, to: `${range.to} 23`, before: hourKey(hourMs(range.from) - range.days * DAY_MS) };
   }
+  if (range.today) {
+    const buckets2 = bucketsOf(range, now);
+    const elapsed = buckets2.length / 2;
+    const end = hourMs(now);
+    return {
+      buckets: buckets2.slice(elapsed),
+      from: hourKey(end - end % DAY_MS),
+      to: now,
+      before: hourKey(end - end % DAY_MS - DAY_MS),
+      previousTo: hourKey(end - DAY_MS)
+    };
+  }
   const buckets = bucketsOf(range, now);
   return { buckets: buckets.slice(range.count), from: hourKey(buckets[range.count].start), to: now, before: hourKey(buckets[0].start) };
 }
@@ -2204,6 +2218,18 @@ function bucketsOf(range, now) {
   const end = hourMs(now);
   const today = end - end % DAY_MS;
   const buckets = [];
+  if (range.today) {
+    const elapsed = Math.floor((end - today) / HOUR_MS) + 1;
+    for (let at = 0; at < elapsed; at += 1) {
+      const start = today - DAY_MS + at * HOUR_MS;
+      buckets.push({ start, key: hourKey(start) });
+    }
+    for (let at = 0; at < elapsed; at += 1) {
+      const start = today + at * HOUR_MS;
+      buckets.push({ start, key: hourKey(start) });
+    }
+    return buckets;
+  }
   for (let back = range.count * 2 - 1; back >= 0; back -= 1) {
     let start;
     if (range.unit === "hour") start = end - back * HOUR_MS;
@@ -2228,7 +2254,7 @@ function addTo(map, key, row) {
   map.set(key, addRow(map.get(key) ?? blank(), row));
 }
 function summarize(view, range, keep = (_row) => true, seriesOf = (_row) => "all") {
-  const { buckets, from, to, before } = spanOf(range, view.now);
+  const { buckets, from, to, before, previousTo } = spanOf(range, view.now);
   const index = new Map(buckets.map((bucket, at) => [bucket.key, at]));
   const weeks = /* @__PURE__ */ new Map();
   const keyOf = (hour) => {
@@ -2246,7 +2272,7 @@ function summarize(view, range, keep = (_row) => true, seriesOf = (_row) => "all
     const hour = row[HOUR];
     if (hour < before || hour > to || !keep(row)) continue;
     if (hour < from) {
-      result.previous += tokensOf(row);
+      if (previousTo === void 0 || hour <= previousTo) result.previous += tokensOf(row);
       continue;
     }
     const at = index.get(keyOf(hour));
@@ -2289,7 +2315,7 @@ var RING_R = 42;
 var RING = 2 * Math.PI * RING_R;
 var MODEL_INKS = ["deepseek", "tangerine", "green", "violet", "sky", "rose", "yellow", "cyan", "magenta", "brown"];
 var PARTS = [["output", 1], ["input", 0.6], ["cacheRead", 0.32]];
-var rangeLabel = (id) => ({ "24h": t("24 hours"), "7d": t("7 days"), "30d": t("30 days"), "12w": t("12 weeks"), "12m": t("12 months") })[id];
+var rangeLabel = (id) => ({ "1d": t("1 day"), "7d": t("7 days"), "30d": t("30 days"), "12w": t("12 weeks"), "12m": t("12 months") })[id];
 var unitLabel = (unit) => ({ hour: t("Per hour"), day: t("Per day"), week: t("Per week"), month: t("Per month") })[unit];
 var partLabel = (part) => ({ output: t("Output"), input: t("Input"), cacheRead: t("Cache hit") })[part];
 var soften = (paint, strength = 1) => {
@@ -2328,8 +2354,9 @@ function spanText(from, to) {
   return from === to ? format.format(start) : `${format.format(start)} – ${format.format(end)}`;
 }
 var daysText = (count) => count === 1 ? t("1 day") : t("{count} days", { count });
-var lastText = (range) => range.from ? spanText(range.from, range.to) : t("Last {range}", { range: rangeLabel(range.id) });
+var lastText = (range) => range.from ? spanText(range.from, range.to) : range.today ? t("Today") : t("Last {range}", { range: rangeLabel(range.id) });
 function compareText(range) {
+  if (range.today) return t("Compared with the same period yesterday");
   if (!range.from) return t("Compared with the {range} before", { range: rangeLabel(range.id) });
   return range.days === 1 ? t("Compared with the day before") : t("Compared with the {count} days before", { count: range.days });
 }
@@ -2444,6 +2471,14 @@ function Stats({ range, total, previous }) {
     cell(t("Calls"), full(total.calls))
   );
 }
+function tickVisible(range, at, count) {
+  if (range.today) {
+    if (at % range.stride === 0) return true;
+    const lastMarked = Math.floor((count - 1) / range.stride) * range.stride;
+    return at === count - 1 && at - lastMarked >= 3;
+  }
+  return (range.from ? at : count - 1 - at) % range.stride === 0;
+}
 function niceTop(max) {
   if (!(max > 0)) return 1;
   const step = 10 ** Math.floor(Math.log10(max));
@@ -2528,7 +2563,7 @@ function Chart({ range, columns, series, tipSeries, by, onBy, onPick }) {
         columns.map((column, at) => (0, import_react4.createElement)(
           "span",
           { key: column.key, "data-now": at === count - 1 && range.ends !== false ? "" : void 0 },
-          (range.from ? at : count - 1 - at) % range.stride === 0 ? column.tick : ""
+          tickVisible(range, at, count) ? column.tick : ""
         ))
       )
     ),
@@ -2787,7 +2822,7 @@ function Profile({ face, share, range, onBack }) {
       (0, import_react6.createElement)("button", { type: "button", className: "bt-us-back", onClick: onBack }, (0, import_react6.createElement)("span", { "aria-hidden": true }, "←"), t("All usage")),
       (0, import_react6.createElement)("h3", null, face.name),
       face.sub ? (0, import_react6.createElement)("span", { className: "bt-us-profile-sub" }, face.sub) : null,
-      (0, import_react6.createElement)("span", { className: "bt-us-profile-share" }, range.from ? t("{share}% of all usage from {span}", { share: percent(share, 1), span: spanText(range.from, range.to) }) : t("{share}% of all usage in the last {range}", { share: percent(share, 1), range: rangeLabel(range.id) }))
+      (0, import_react6.createElement)("span", { className: "bt-us-profile-share" }, range.from ? t("{share}% of all usage from {span}", { share: percent(share, 1), span: spanText(range.from, range.to) }) : range.today ? t("{share}% of all usage today", { share: percent(share, 1) }) : t("{share}% of all usage in the last {range}", { share: percent(share, 1), range: rangeLabel(range.id) }))
     )
   );
 }

@@ -21,6 +21,15 @@ export function Stats({ range, total, previous }) {
     cell(t('Calls'), full(total.calls)))
 }
 
+function tickVisible(range, at, count) {
+  if (range.today) {
+    if (at % range.stride === 0) return true
+    const lastMarked = Math.floor((count - 1) / range.stride) * range.stride
+    return at === count - 1 && at - lastMarked >= 3
+  }
+  return (range.from ? at : count - 1 - at) % range.stride === 0
+}
+
 function niceTop(max) {
   if (!(max > 0)) return 1
   const step = 10 ** Math.floor(Math.log10(max))
@@ -78,7 +87,7 @@ export function Chart({ range, columns, series, tipSeries, by, onBy, onPick }) {
             showShare ? h('small', { className: 'bt-us-tip-share' }, `${percent(value, tip.total)}%`) : null))) : null),
       h('div', { className: 'bt-us-ticks', 'aria-hidden': true },
         columns.map((column, at) => h('span', { key: column.key, 'data-now': at === count - 1 && range.ends !== false ? '' : undefined },
-          (range.from ? at : count - 1 - at) % range.stride === 0 ? column.tick : '')))),
+          tickVisible(range, at, count) ? column.tick : '')))),
     series.length > 1 || series[0]?.pick ? h('div', { className: 'bt-us-legend', onMouseLeave: () => setHoverKey(null) },
       series.map(entry => h(entry.pick ? 'button' : 'span', {
         key: entry.key,
