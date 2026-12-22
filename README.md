@@ -41,14 +41,16 @@ The plugin reads these keys from its row config and does not declare a schema, s
 
 ## Install
 
-The package lives in this directory and is installed as a local DSH bundle (`@local/ds-bot-token-usage`). Build the browser bundle first:
+Build the browser bundle (the committed `client.js` is already up to date), then install the package from a clone of this repository:
 
 ```sh
+git clone https://github.com/cyhano/ds-bot-token-usage.git
+cd ds-bot-token-usage
 npm install
 npm run build
 ```
 
-Then add the directory in **Plugins → Add plugin**, or install it with the DSH plugin manager (`install_bundle` with this absolute directory).
+Add the directory in **Plugins → Add plugin**, or install it with the DSH plugin manager (`install_bundle` with the absolute directory path). The bundle row is named `ds-bot-token-usage`.
 
 ## Development
 

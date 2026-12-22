@@ -1,8 +1,7 @@
 {
-  "name": "@local/ds-bot-token-usage",
+  "name": "ds-bot-token-usage",
   "version": "0.1.6",
-  "private": true,
-  "description": "Token usage analytics for DeepSeek Harness: hourly ledger rebuilt from Session logs, live metering, stacked trends, owner and model rankings, heatmap.",
+  "description": "Token usage dashboard for DeepSeek Harness: an hourly usage ledger rebuilt from Session logs, live auxiliary-call metering, stacked token trends, model rankings, drilldowns and a yearly activity heatmap. Extracted from DS-Bot.",
   "license": "Apache-2.0",
   "type": "module",
   "exports": {
@@ -53,5 +52,25 @@
     "esbuild": "0.28.2",
     "eslint": "^9.39.0",
     "typescript": "^5.9.0"
+  },
+  "keywords": [
+    "dsh",
+    "deepseek-harness",
+    "ds-bot",
+    "deepseek",
+    "token-usage",
+    "plugin",
+    "analytics"
+  ],
+  "author": {
+    "name": "cyhano"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cyhano/ds-bot-token-usage.git"
+  },
+  "homepage": "https://github.com/cyhano/ds-bot-token-usage#readme",
+  "bugs": {
+    "url": "https://github.com/cyhano/ds-bot-token-usage/issues"
   }
 }

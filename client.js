@@ -1,6 +1,6 @@
 // Generated from src/client by `npm run build` (scripts/build-client.mjs). Do not edit by hand.
 window.__ModuleLoader__.load({
-  id: '@local/ds-bot-token-usage',
+  id: 'ds-bot-token-usage',
   factory: (require) => {
     const module = { exports: {} }
 var __defProp = Object.defineProperty;

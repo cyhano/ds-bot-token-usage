@@ -5,7 +5,7 @@ import { build } from 'esbuild'
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)))
 const OUTPUT = join(ROOT, 'client.js')
-const PACKAGE_NAME = '@local/ds-bot-token-usage'
+const PACKAGE_NAME = 'ds-bot-token-usage'
 const HEADER = `// Generated from src/client by \`npm run build\` (scripts/build-client.mjs). Do not edit by hand.\n`
 
 export async function bundleClient() {
