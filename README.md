@@ -9,7 +9,7 @@ Extracts the Token usage ledger and Usage page from [DS-Bot](https://github.com/
 - Live metering of model calls that never reach a Session log (session titles, compaction, handoff, other auxiliary calls).
 - Time ranges 1 day (today, hour by hour in the browser's time zone, compared with the same elapsed hours yesterday), 7 days, 30 days, 12 weeks, 12 months and custom date spans.
 - Stacked token trend grouped by session or by model, cache hit rate, output tokens, call count and period-over-period delta.
-- Overview ranks models; the token trend can still be stacked by session or by model, and clicking a bar legend entry or model row opens a drilldown (share ring, token-kind split, usage purpose and yearly activity heatmap). A model drilldown lists the sessions that used it.
+- Overview ranks models; the token trend stacks by model, and clicking a legend entry or model row opens a drilldown (share ring, token-kind split, usage purpose and yearly activity heatmap). A model drilldown lists the sessions that used it.
 - Session color legend; model color editor saved in the browser's localStorage.
 - Clicking a session or model opens a drilldown with a share ring, token-kind breakdown, usage purpose list and activity heatmap, with a back button to all usage.
 - Keyboard and screen-reader access: chart bars are focusable with full token breakdown labels, and the heatmap exposes a visually hidden daily table.

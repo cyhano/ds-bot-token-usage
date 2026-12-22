@@ -8,7 +8,7 @@ import { Chart, Stats } from './usage-chart.js'
 import { Heat, Skeleton } from './usage-heat.js'
 import { ListCard, ModelColorSwatches, Profile, Row, modelCardAside } from './usage-rows.js'
 import { SpanPicker } from './usage-span-picker.js'
-import { MODEL_INKS, PARTS, SESSION_INKS, TOP_SERIES, Tabs, inkTitle, ModelGlyph, addMonths, focusOf, monthOf, ownerFace, partLabel, rangeLabel, soften, spanText, tickOf, titleOf } from './usage-ui.js'
+import { MODEL_INKS, PARTS, TOP_SERIES, Tabs, ModelGlyph, addMonths, focusOf, monthOf, ownerFace, partLabel, rangeLabel, soften, spanText, tickOf, titleOf } from './usage-ui.js'
 
 const COLOR_KEY = 'ds-bot-token-usage:model-colors'
 
@@ -97,7 +97,6 @@ export function UsagePage() {
   const [rangeId, setRangeId] = useState('7d')
   const [span, setSpan] = useState(null)
   const [picking, setPicking] = useState(false)
-  const [by, setBy] = useState('bot')
   const [editingColors, setEditingColors] = useState(false)
   const [modelColors, setModelColors] = useState(readModelColors)
   const root = useRef(null)
@@ -152,8 +151,7 @@ export function UsagePage() {
     })
     const ownerAt = focus?.kind === 'owner' ? view.owners.findIndex(owner => owner.key === focus.key) : -1
     const modelAt = focus?.kind === 'model' ? view.models.findIndex(model => model.key === focus.key) : -1
-    const isSession = at => view.owners[at]?.kind === 'session'
-    const all = summarize(view, range, undefined, row => (by === 'bot' ? (isSession(row[OWNER]) ? `o${row[OWNER]}` : 'rest') : `m${row[MODEL]}`))
+    const all = summarize(view, range, undefined, row => `m${row[MODEL]}`)
     const keep = ownerAt >= 0 ? row => row[OWNER] === ownerAt : modelAt >= 0 ? row => row[MODEL] === modelAt : () => true
     const face = ownerAt >= 0 ? faces[ownerAt] : modelAt >= 0 ? models[modelAt] : null
     const part = face ? summarize(view, range, keep) : all
@@ -169,16 +167,9 @@ export function UsagePage() {
     if (face) {
       series = [{ key: 'all', name: face.name, fill: soften(face.paint) }]
     } else {
-      if (by === 'bot') {
-        const sessions = ranked(all.owners).filter(([at]) => isSession(at))
-        series = sessions.slice(0, TOP_SERIES).map(([at]) => ({ key: `o${at}`, name: faces[at].name, paint: faces[at].paint, pick: { kind: 'owner', key: view.owners[at].key } }))
-        if (sessions.length > TOP_SERIES) series.push({ key: 'more', name: t('More sessions'), paint: 'var(--bt-us-more)' })
-        if (ranked(all.owners).some(([at]) => !isSession(at))) series.push({ key: 'rest', name: t('Other'), paint: 'var(--bt-us-rest)' })
-      } else {
-        const used = ranked(all.models)
-        series = used.slice(0, TOP_SERIES).map(([at]) => ({ key: `m${at}`, name: models[at].name, paint: models[at].paint, pick: { kind: 'model', key: view.models[at].key } }))
-        if (used.length > TOP_SERIES) series.push({ key: 'more', name: t('More models'), paint: 'var(--bt-us-more)' })
-      }
+      const used = ranked(all.models)
+      series = used.slice(0, TOP_SERIES).map(([at]) => ({ key: `m${at}`, name: models[at].name, paint: models[at].paint, pick: { kind: 'model', key: view.models[at].key } }))
+      if (used.length > TOP_SERIES) series.push({ key: 'more', name: t('More models'), paint: 'var(--bt-us-more)' })
       const repeats = new Map()
       for (const entry of series) {
         const seen = repeats.get(entry.paint) ?? 0
@@ -193,13 +184,13 @@ export function UsagePage() {
       const parts = face
         ? [['all', bucket.sum.total]]
         : series.map(entry => [entry.key, entry.key === 'more'
-          ? [...bucket.stacks].filter(([key]) => key !== 'rest' && !shownKeys.has(key)).reduce((sum, [, value]) => sum + value, 0)
+          ? [...bucket.stacks].filter(([key]) => !shownKeys.has(key)).reduce((sum, [, value]) => sum + value, 0)
           : bucket.stacks.get(entry.key) ?? 0])
       const tip = face ? PARTS.map(([key]) => [key, bucket.sum[key]]) : parts
       return { key: bucket.key, tick: tickOf(range, bucket), title: titleOf(range, bucket), total: bucket.sum.total, parts, tip }
     })
-    return { faces, models, ownerAt, modelAt, face, all, part, series, tipSeries, fillOf, columns, ranked, isSession, activeDays, oldest }
-  }, [view, rangeId, span, by, focusId, modelColors, localeRevision])
+    return { faces, models, ownerAt, modelAt, face, all, part, series, tipSeries, fillOf, columns, ranked, activeDays, oldest }
+  }, [view, rangeId, span, focusId, modelColors, localeRevision])
 
   if (!view) {
     return error
@@ -282,7 +273,7 @@ export function UsagePage() {
     body = [
       h('div', { key: 'sheet', className: 'bt-us-sheet' },
         h(Stats, { key: 'stats', range, total: all.total, previous: all.previous }),
-        h(Chart, { key: 'chart', range, columns, series, tipSeries, by, onBy: setBy, onPick: pick }),
+        h(Chart, { key: 'chart', range, columns, series, tipSeries, onPick: pick }),
         h('div', { key: 'models', className: 'bt-us-models' },
           h(ListCard, { title: t('Models'), count: usedModels.length, aside: aside(usedModels.length), index: 2 }, usedModels.length > 0 ? usedModels.map(modelRow) : nothing)),
         h(Heat, { key: 'heat', view, ownerAt: -1, modelAt: -1, paint: 'var(--bt-accent)', index: 4 })),
@@ -294,13 +285,8 @@ export function UsagePage() {
       h('div', { className: 'bt-us-tab-wrap' }, h('div', { className: 'bt-us-tab-box' }, h(Tabs, { label: t('Time range'), value: rangeId, onChange: chooseRange, options: rangeOptions }))),
       view.scanning ? h('span', { className: 'bt-us-note', role: 'status' }, t('Still reading older chats; totals may grow.')) : null,
       picking ? h(SpanPicker, { span, today, oldest, active: activeDays, onPick: pickSpan, onClose: () => setPicking(false) }) : null),
-    !face && by === 'bot' ? h(SessionInkLegend) : null,
     error ? h('div', { className: 'bt-error', role: 'alert', style: { padding: 0 } }, error) : null,
     body)
-}
-
-function SessionInkLegend() {
-  return h('div', { className: 'bt-us-ink-legend', 'aria-label': t('Session colors') }, SESSION_INKS.map(ink => h('span', { key: ink, className: 'bt-us-ink-chip' }, h('i', { style: { background: `var(--bt-ink-${ink})` } }), inkTitle(ink))))
 }
 
 export function UsageRoot() {

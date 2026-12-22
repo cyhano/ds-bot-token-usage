@@ -2,7 +2,7 @@
 import { createElement as h, useState } from 'react'
 import { compact, percent } from '../shared/usage-data.js'
 import { t } from './i18n.js'
-import { Tabs, compareText, full, hitRate, lastText, unitLabel, useTween } from './usage-ui.js'
+import { compareText, full, hitRate, lastText, unitLabel, useTween } from './usage-ui.js'
 
 export function Stats({ range, total, previous }) {
   const rangeKey = `${range.id}:${range.from ?? ''}:${range.to ?? ''}`
@@ -52,8 +52,7 @@ export function Chart({ range, columns, series, tipSeries, by, onBy, onPick }) {
     : { left: `calc(${((hover + 1) / count) * 100}% + 8px)` }
   return h('section', { className: 'bt-us-card bt-us-chart', style: { '--i': 1 } },
     h('div', { className: 'bt-us-card-head' },
-      h('h3', null, t('Tokens over time'), h('span', null, unitLabel(range.unit))),
-      onBy ? h(Tabs, { label: t('Group usage by'), value: by, onChange: onBy, options: [['bot', t('By session')], ['model', t('By model')]] }) : null),
+      h('h3', null, t('Tokens over time'), h('span', null, unitLabel(range.unit)))),
     h('div', { className: 'bt-us-chart-body' },
       h('div', {
         className: 'bt-us-plot',

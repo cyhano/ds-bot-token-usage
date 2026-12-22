@@ -2503,8 +2503,7 @@ function Chart({ range, columns, series, tipSeries, by, onBy, onPick }) {
     (0, import_react4.createElement)(
       "div",
       { className: "bt-us-card-head" },
-      (0, import_react4.createElement)("h3", null, t("Tokens over time"), (0, import_react4.createElement)("span", null, unitLabel(range.unit))),
-      onBy ? (0, import_react4.createElement)(Tabs, { label: t("Group usage by"), value: by, onChange: onBy, options: [["bot", t("By session")], ["model", t("By model")]] }) : null
+      (0, import_react4.createElement)("h3", null, t("Tokens over time"), (0, import_react4.createElement)("span", null, unitLabel(range.unit)))
     ),
     (0, import_react4.createElement)(
       "div",
@@ -3064,7 +3063,6 @@ function UsagePage() {
   const [rangeId, setRangeId] = (0, import_react8.useState)("7d");
   const [span, setSpan] = (0, import_react8.useState)(null);
   const [picking, setPicking] = (0, import_react8.useState)(false);
-  const [by, setBy] = (0, import_react8.useState)("bot");
   const [editingColors, setEditingColors] = (0, import_react8.useState)(false);
   const [modelColors, setModelColors] = (0, import_react8.useState)(readModelColors);
   const root = (0, import_react8.useRef)(null);
@@ -3114,8 +3112,7 @@ function UsagePage() {
     });
     const ownerAt2 = focus?.kind === "owner" ? view.owners.findIndex((owner) => owner.key === focus.key) : -1;
     const modelAt2 = focus?.kind === "model" ? view.models.findIndex((model) => model.key === focus.key) : -1;
-    const isSession = (at) => view.owners[at]?.kind === "session";
-    const all2 = summarize(view, range, void 0, (row) => by === "bot" ? isSession(row[OWNER]) ? `o${row[OWNER]}` : "rest" : `m${row[MODEL]}`);
+    const all2 = summarize(view, range, void 0, (row) => `m${row[MODEL]}`);
     const keep = ownerAt2 >= 0 ? (row) => row[OWNER] === ownerAt2 : modelAt2 >= 0 ? (row) => row[MODEL] === modelAt2 : () => true;
     const face2 = ownerAt2 >= 0 ? faces2[ownerAt2] : modelAt2 >= 0 ? models2[modelAt2] : null;
     const part2 = face2 ? summarize(view, range, keep) : all2;
@@ -3131,16 +3128,9 @@ function UsagePage() {
     if (face2) {
       series2 = [{ key: "all", name: face2.name, fill: soften(face2.paint) }];
     } else {
-      if (by === "bot") {
-        const sessions = ranked2(all2.owners).filter(([at]) => isSession(at));
-        series2 = sessions.slice(0, TOP_SERIES).map(([at]) => ({ key: `o${at}`, name: faces2[at].name, paint: faces2[at].paint, pick: { kind: "owner", key: view.owners[at].key } }));
-        if (sessions.length > TOP_SERIES) series2.push({ key: "more", name: t("More sessions"), paint: "var(--bt-us-more)" });
-        if (ranked2(all2.owners).some(([at]) => !isSession(at))) series2.push({ key: "rest", name: t("Other"), paint: "var(--bt-us-rest)" });
-      } else {
-        const used = ranked2(all2.models);
-        series2 = used.slice(0, TOP_SERIES).map(([at]) => ({ key: `m${at}`, name: models2[at].name, paint: models2[at].paint, pick: { kind: "model", key: view.models[at].key } }));
-        if (used.length > TOP_SERIES) series2.push({ key: "more", name: t("More models"), paint: "var(--bt-us-more)" });
-      }
+      const used = ranked2(all2.models);
+      series2 = used.slice(0, TOP_SERIES).map(([at]) => ({ key: `m${at}`, name: models2[at].name, paint: models2[at].paint, pick: { kind: "model", key: view.models[at].key } }));
+      if (used.length > TOP_SERIES) series2.push({ key: "more", name: t("More models"), paint: "var(--bt-us-more)" });
       const repeats = /* @__PURE__ */ new Map();
       for (const entry of series2) {
         const seen = repeats.get(entry.paint) ?? 0;
@@ -3152,12 +3142,12 @@ function UsagePage() {
     const fillOf2 = new Map(series2.map((entry) => [entry.key, entry.fill]));
     const shownKeys = new Set(series2.map((entry) => entry.key));
     const columns2 = part2.buckets.map((bucket) => {
-      const parts = face2 ? [["all", bucket.sum.total]] : series2.map((entry) => [entry.key, entry.key === "more" ? [...bucket.stacks].filter(([key]) => key !== "rest" && !shownKeys.has(key)).reduce((sum, [, value]) => sum + value, 0) : bucket.stacks.get(entry.key) ?? 0]);
+      const parts = face2 ? [["all", bucket.sum.total]] : series2.map((entry) => [entry.key, entry.key === "more" ? [...bucket.stacks].filter(([key]) => !shownKeys.has(key)).reduce((sum, [, value]) => sum + value, 0) : bucket.stacks.get(entry.key) ?? 0]);
       const tip = face2 ? PARTS.map(([key]) => [key, bucket.sum[key]]) : parts;
       return { key: bucket.key, tick: tickOf(range, bucket), title: titleOf(range, bucket), total: bucket.sum.total, parts, tip };
     });
-    return { faces: faces2, models: models2, ownerAt: ownerAt2, modelAt: modelAt2, face: face2, all: all2, part: part2, series: series2, tipSeries: tipSeries2, fillOf: fillOf2, columns: columns2, ranked: ranked2, isSession, activeDays: activeDays2, oldest: oldest2 };
-  }, [view, rangeId, span, by, focusId, modelColors, localeRevision]);
+    return { faces: faces2, models: models2, ownerAt: ownerAt2, modelAt: modelAt2, face: face2, all: all2, part: part2, series: series2, tipSeries: tipSeries2, fillOf: fillOf2, columns: columns2, ranked: ranked2, activeDays: activeDays2, oldest: oldest2 };
+  }, [view, rangeId, span, focusId, modelColors, localeRevision]);
   if (!view) {
     return error ? (0, import_react8.createElement)("div", { className: "bt-us", role: "alert" }, (0, import_react8.createElement)("div", { className: "bt-error", style: { padding: 0 } }, `${t("Could not load token usage.")} ${error}`), (0, import_react8.createElement)("button", { type: "button", className: "bt-us-back", onClick: retry, style: { marginTop: 8 } }, t("Retry"))) : (0, import_react8.createElement)("div", { className: "bt-us", "aria-busy": true }, (0, import_react8.createElement)(Skeleton));
   }
@@ -3269,7 +3259,7 @@ function UsagePage() {
         "div",
         { key: "sheet", className: "bt-us-sheet" },
         (0, import_react8.createElement)(Stats, { key: "stats", range, total: all.total, previous: all.previous }),
-        (0, import_react8.createElement)(Chart, { key: "chart", range, columns, series, tipSeries, by, onBy: setBy, onPick: pick }),
+        (0, import_react8.createElement)(Chart, { key: "chart", range, columns, series, tipSeries, onPick: pick }),
         (0, import_react8.createElement)(
           "div",
           { key: "models", className: "bt-us-models" },
@@ -3289,13 +3279,9 @@ function UsagePage() {
       view.scanning ? (0, import_react8.createElement)("span", { className: "bt-us-note", role: "status" }, t("Still reading older chats; totals may grow.")) : null,
       picking ? (0, import_react8.createElement)(SpanPicker, { span, today, oldest, active: activeDays, onPick: pickSpan, onClose: () => setPicking(false) }) : null
     ),
-    !face && by === "bot" ? (0, import_react8.createElement)(SessionInkLegend) : null,
     error ? (0, import_react8.createElement)("div", { className: "bt-error", role: "alert", style: { padding: 0 } }, error) : null,
     body
   );
-}
-function SessionInkLegend() {
-  return (0, import_react8.createElement)("div", { className: "bt-us-ink-legend", "aria-label": t("Session colors") }, SESSION_INKS.map((ink) => (0, import_react8.createElement)("span", { key: ink, className: "bt-us-ink-chip" }, (0, import_react8.createElement)("i", { style: { background: `var(--bt-ink-${ink})` } }), inkTitle(ink))));
 }
 function UsageRoot() {
   const [, setRevision] = (0, import_react8.useState)(0);
