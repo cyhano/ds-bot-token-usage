@@ -3060,7 +3060,7 @@ function useUsageView() {
 function UsagePage() {
   const { view, error, retry } = useUsageView();
   const [focusId, setFocusId] = (0, import_react8.useState)(null);
-  const [rangeId, setRangeId] = (0, import_react8.useState)("7d");
+  const [rangeId, setRangeId] = (0, import_react8.useState)("1d");
   const [span, setSpan] = (0, import_react8.useState)(null);
   const [picking, setPicking] = (0, import_react8.useState)(false);
   const [editingColors, setEditingColors] = (0, import_react8.useState)(false);

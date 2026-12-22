@@ -94,7 +94,7 @@ function useUsageView() {
 export function UsagePage() {
   const { view, error, retry } = useUsageView()
   const [focusId, setFocusId] = useState(null)
-  const [rangeId, setRangeId] = useState('7d')
+  const [rangeId, setRangeId] = useState('1d')
   const [span, setSpan] = useState(null)
   const [picking, setPicking] = useState(false)
   const [editingColors, setEditingColors] = useState(false)
