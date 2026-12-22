@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Token usage",
+    "description": "Reads model token usage from DSH Session logs and live model calls into a local hourly ledger. Adds a Token usage panel to the sidebar with stacked token trends, cache hit rate, call counts, rankings by session and model, per-session and per-model drilldowns, a yearly activity heatmap, and custom date ranges. Data stays under $DSH_HOME/token-usage; turning the plugin off keeps that directory."
+  }
+}

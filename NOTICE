@@ -1,0 +1,24 @@
+DS-Bot Token Usage
+Copyright 2026 DS-Bot Token Usage contributors
+
+This product includes software adapted from DS Bot
+(https://github.com/Fei-Craft/DS-Bot), Copyright 2026 Fei2411 and the DS Bot contributors,
+licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Adapted parts:
+- src/host/*: usage ledger, SQLite slot maintenance, Session log folding, incremental scanning,
+  time-zone hour bucketing and live auxiliary-call metering, derived from DS Bot's src/host/usage.js.
+- src/client/*: usage page layout, charts, rankings, drilldown profile, calendar span picker,
+  activity heatmap and model color editor, derived from DS Bot's src/client/usage-page.js and
+  src/shared/usage-data.js.
+- src/shared/agent-logos.js, src/shared/provider-logo-data.js, src/client/provider-logos.js:
+  provider and model marks copied from DS Bot for the model list. Each mark is a trademark of
+  its owner; DS Bot Token Usage is not affiliated with or endorsed by these owners. Marks reuse
+  agent-logos.js, Simple Icons (CC0-1.0) and official vendor icons, as listed in DS Bot's NOTICE.
+
+Changes from DS Bot:
+- The page runs as a standalone DSH plugin. Bot and group-chat owners are replaced by DSH Sessions.
+- The data source is DSH's own sessionQuery/sessionPersistence services and a plugin-owned
+  $DSH_HOME/token-usage ledger; no DS Bot runtime, team state, pricing, quota or telemetry code is used.
+- The page uses DSH theme tokens, DSH locale dictionaries and a localStorage-backed color preference.
+- Token usage is served over an authenticated same-origin route on the DSH web server.
