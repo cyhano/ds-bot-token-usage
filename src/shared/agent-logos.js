@@ -1,7 +1,4 @@
-// The official marks of the agent CLIs DS Bot drives, shown only to name the
-// agent a Bot runs on. The trademarks belong to their owners (see NOTICE).
-// Vector marks: Simple Icons 16.36.0 (CC0-1.0). Devin, OpenAI and Antigravity: the vendors' app icons.
-// Brand colors are content, not theme: hex digits without '#', added at use.
+// Adapted from DS-Bot 0.4.15 src/shared/agent-logos.js (Apache-2.0, see LICENSE and NOTICE).
 export const AGENT_LOGOS = {
   "claude-code": {
     "kind": "path",

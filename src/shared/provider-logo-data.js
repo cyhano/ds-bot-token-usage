@@ -1,4 +1,4 @@
-// Official provider and model-family marks shared by desktop, Web, and mobile views.
+// Generated vendor data copied from DS-Bot 0.4.15 src/shared/provider-logo-data.js (Apache-2.0, see LICENSE and NOTICE). Do not edit by hand.
 // Reuses verified marks from agent-logos.js and official vendor assets (see NOTICE).
 // Kept free of React so both DOM and React Native renderers share one source of truth.
 import { AGENT_LOGOS } from './agent-logos.js'
