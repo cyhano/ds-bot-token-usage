@@ -63,3 +63,9 @@ npm test
 ## Attribution
 
 Derived from DS Bot (Apache-2.0). See [NOTICE](NOTICE) and [LICENSE](LICENSE).
+
+## Verification
+
+- `npm run check`: TypeScript checkJs over host modules, ESLint, bundle freshness, 21 node:test cases (folding, SQLite ledger slots and migrations, incremental scanning and sealing, live auxiliary metering, view aggregation, HTTP route, dictionary parity).
+- Running DSH instance (`http://127.0.0.1:3080`): installed as a linked profile bundle and exercised in a real browser across Chinese/English, light/dark, 1440/1024/390 px, time ranges, custom span, hover tooltips, model color editor, and session/model drilldowns with no console errors.
+- Cross-check: the SQLite `calls` table matched an independent fold of the recent Session logs up to each Session's synced watermark.
