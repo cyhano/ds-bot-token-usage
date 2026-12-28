@@ -96,3 +96,7 @@ npm test
 - `npm run check`：对 host 模块做 TypeScript checkJs、ESLint、打包新鲜度检查、29 个 node:test 用例（折叠、SQLite 账本时段与迁移、增量扫描与封存、fork 标题清理、辅助调用实时计量、视图聚合、HTTP 路由、字典一致性和用途标签）。
 - 运行中的 DSH 实例（`http://127.0.0.1:3080`）：作为 linked profile bundle 安装，并在真实浏览器里测试中文/英文、明/暗主题、1440/1024/390 px、时间范围、自定义跨度、悬停提示、模型颜色编辑器以及会话/模型下钻，控制台无报错。
 - 交叉核对：SQLite `calls` 表与最近 Session 日志独立折叠到各自同步水位的结果一致。
+
+## 收录授权
+
+This project authorizes [DSH Plugin](https://dsh-plugin.org/) to list this repository and display its plugin information.

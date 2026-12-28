@@ -96,3 +96,7 @@ DS Bot（Apache-2.0）を元にしています。詳細は [NOTICE](NOTICE) と 
 - `npm run check`：ホストモジュールの TypeScript checkJs、ESLint、バンドルの最新性、29 件の node:test ケース（集計、SQLite 台帳の時間枠とマイグレーション、増分スキャンと確定、fork のタイトル消去、補助呼び出しのリアルタイム計測、ビュー集約、HTTP ルート、辞書の一致、用途ラベル）。
 - 実行中の DSH インスタンス（`http://127.0.0.1:3080`）：linked profile bundle としてインストールし、実ブラウザで中国語/英語、ライト/ダーク、1440/1024/390 px、期間、カスタム範囲、ホバーツールチップ、モデル色エディター、セッション/モデルのドリルダウンを確認し、コンソールエラーはありませんでした。
 - クロスチェック：SQLite の `calls` テーブルは、最近の Session ログを各 Session の同期済みウォーターマークまで独立に集計した結果と一致しました。
+
+## 掲載の許諾
+
+This project authorizes [DSH Plugin](https://dsh-plugin.org/) to list this repository and display its plugin information.

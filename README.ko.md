@@ -96,3 +96,7 @@ DS Bot(Apache-2.0)에서 파생되었습니다. [NOTICE](NOTICE)와 [LICENSE](LI
 - `npm run check`: 호스트 모듈에 대한 TypeScript checkJs, ESLint, 번들 최신성, 29개의 node:test 케이스(집계, SQLite 원장 슬롯과 마이그레이션, 증분 스캔과 봉인, fork 제목 정리, 보조 호출 실시간 계량, 뷰 집계, HTTP 경로, 사전 일치, 용도 레이블).
 - 실행 중인 DSH 인스턴스(`http://127.0.0.1:3080`): linked profile bundle로 설치하고 실제 브라우저에서 중국어/영어, 라이트/다크, 1440/1024/390 px, 기간, 사용자 지정 범위, 호버 툴팁, 모델 색 편집기, 세션/모델 드릴다운을 확인했으며 콘솔 오류가 없었습니다.
 - 교차 확인: SQLite `calls` 테이블이 최근 Session 로그를 각 Session의 동기화 워터마크까지 독립적으로 접은 결과와 일치했습니다.
+
+## 등재 승인
+
+This project authorizes [DSH Plugin](https://dsh-plugin.org/) to list this repository and display its plugin information.

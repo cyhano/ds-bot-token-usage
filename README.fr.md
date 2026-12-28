@@ -96,3 +96,7 @@ Dérivé de DS Bot (Apache-2.0). Voir [NOTICE](NOTICE) et [LICENSE](LICENSE).
 - `npm run check` : vérification TypeScript checkJs des modules hôte, ESLint, fraîcheur du bundle, 29 cas node:test (agrégation, tranches et migrations du registre SQLite, analyse incrémentale et scellement, nettoyage des titres de fork, comptage en direct des appels auxiliaires, agrégation de la vue, route HTTP, parité des dictionnaires et libellés d’usage).
 - Instance DSH en cours (`http://127.0.0.1:3080`) : installé comme bundle de profil lié et testé dans un vrai navigateur en chinois/anglais, clair/sombre, 1440/1024/390 px, plages prédéfinies, plage personnalisée, infobulles au survol, éditeur de couleurs de modèles et vues détaillées de session/modèle, sans erreur console.
 - Recoupement : la table `calls` SQLite correspondait à une agrégation indépendante des journaux de Session récents jusqu’au filigrane synchronisé de chaque Session.
+
+## Autorisation de référencement
+
+This project authorizes [DSH Plugin](https://dsh-plugin.org/) to list this repository and display its plugin information.
