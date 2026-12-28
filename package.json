@@ -1,6 +1,6 @@
 {
   "name": "ds-bot-token-usage",
-  "version": "0.1.7",
+  "version": "0.1.8",
   "description": "Token usage dashboard for DeepSeek Harness: an hourly usage ledger rebuilt from Session logs, live auxiliary-call metering, stacked token trends, model rankings, drilldowns and a yearly activity heatmap. Extracted from DS-Bot.",
   "license": "Apache-2.0",
   "type": "module",
